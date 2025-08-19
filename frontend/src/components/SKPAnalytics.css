@@ -1,0 +1,594 @@
+/* SKP Analytics Styles */
+.skp-analytics {
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+}
+
+.skp-analytics.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 400px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-left: 4px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.skp-analytics.error {
+    text-align: center;
+    padding: 40px;
+}
+
+.retry-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.retry-btn:hover {
+    background: white;
+    color: #667eea;
+}
+
+.skp-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.skp-header h2 {
+    font-size: 2.5em;
+    font-weight: 300;
+    margin: 0 0 10px 0;
+}
+
+.analysis-meta {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+/* SKP Score Card */
+.skp-score-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.score-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border: 8px solid;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.score-number {
+    font-size: 3em;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.score-total {
+    font-size: 1.2em;
+    opacity: 0.8;
+}
+
+.score-details h3 {
+    font-size: 1.8em;
+    margin: 0 0 10px 0;
+    font-weight: 600;
+}
+
+.score-details p {
+    font-size: 1.1em;
+    margin: 0 0 20px 0;
+    opacity: 0.9;
+}
+
+.benchmark-comparison {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+/* Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.metric-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+}
+
+.metric-card h4 {
+    font-size: 1.3em;
+    margin: 0 0 15px 0;
+    color: #fff;
+    font-weight: 600;
+}
+
+.metric-score {
+    font-size: 2.2em;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #4ecdc4;
+}
+
+.metric-breakdown, .eeat-breakdown {
+    margin-bottom: 15px;
+}
+
+.breakdown-item, .eeat-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.breakdown-item span:first-child,
+.eeat-item span:first-child {
+    opacity: 0.8;
+}
+
+.breakdown-item span:last-child,
+.eeat-item span:last-child {
+    font-weight: 600;
+}
+
+.metric-recommendation {
+    font-size: 0.85em;
+    opacity: 0.8;
+    font-style: italic;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Revenue Opportunities */
+.revenue-opportunities {
+    margin-bottom: 30px;
+}
+
+.revenue-opportunities h3 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 300;
+}
+
+.opportunities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+.opportunity-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 5px solid;
+}
+
+.opportunity-card.priority-high {
+    border-left-color: #dc3545;
+}
+
+.opportunity-card.priority-medium {
+    border-left-color: #ffc107;
+}
+
+.opportunity-card.priority-low {
+    border-left-color: #28a745;
+}
+
+.opportunity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+}
+
+.opportunity-header h4 {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: 600;
+}
+
+.priority-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.priority-badge.priority-high {
+    background: #dc3545;
+    color: white;
+}
+
+.priority-badge.priority-medium {
+    background: #ffc107;
+    color: #212529;
+}
+
+.priority-badge.priority-low {
+    background: #28a745;
+    color: white;
+}
+
+.opportunity-value {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.opportunity-value strong {
+    font-size: 1.2em;
+    color: #4ecdc4;
+}
+
+.opportunity-value span {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+/* Client Health */
+.client-health {
+    margin-bottom: 30px;
+}
+
+.client-health h3 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 300;
+}
+
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.health-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.health-status {
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Talking Points */
+.talking-points {
+    margin-bottom: 30px;
+}
+
+.talking-points h3 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 300;
+}
+
+.talking-points-list {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    list-style: none;
+    margin: 0;
+}
+
+.talking-points-list li {
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    line-height: 1.5;
+}
+
+.talking-points-list li:last-child {
+    border-bottom: none;
+}
+
+.talking-points-list li:before {
+    content: "💡";
+    margin-right: 10px;
+}
+
+/* Knowledge Gaps */
+.knowledge-gaps {
+    margin-bottom: 30px;
+}
+
+.knowledge-gaps h3 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 300;
+}
+
+.gaps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.gap-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 5px solid;
+}
+
+.gap-card.priority-high {
+    border-left-color: #dc3545;
+}
+
+.gap-card.priority-medium {
+    border-left-color: #ffc107;
+}
+
+.gap-card.priority-low {
+    border-left-color: #28a745;
+}
+
+.gap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+}
+
+.gap-header h4 {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: 600;
+}
+
+.gap-content-types {
+    margin: 15px 0;
+}
+
+.gap-content-types ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.gap-content-types li {
+    margin-bottom: 5px;
+}
+
+.gap-impact {
+    margin: 15px 0 0 0;
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+/* Next Actions */
+.next-actions {
+    margin-bottom: 30px;
+}
+
+.next-actions h3 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 300;
+}
+
+.actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.action-item {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 5px solid;
+}
+
+.action-item.priority-high {
+    border-left-color: #dc3545;
+}
+
+.action-item.priority-medium {
+    border-left-color: #ffc107;
+}
+
+.action-item.priority-low {
+    border-left-color: #28a745;
+}
+
+.action-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+}
+
+.action-header h4 {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: 600;
+    flex: 1;
+}
+
+.action-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.timeframe {
+    font-size: 0.9em;
+    opacity: 0.8;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.action-deliverables {
+    margin-top: 15px;
+}
+
+.action-deliverables ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.action-deliverables li {
+    margin-bottom: 5px;
+}
+
+/* Footer */
+.skp-footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin-top: 40px;
+    opacity: 0.8;
+}
+
+.skp-footer p {
+    margin: 5px 0;
+    font-size: 0.9em;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .skp-analytics {
+        padding: 15px;
+    }
+    
+    .score-main {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .score-circle {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .score-number {
+        font-size: 2.5em;
+    }
+    
+    .metrics-grid,
+    .opportunities-grid,
+    .gaps-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .health-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .action-meta {
+        align-self: flex-start;
+    }
+    
+    .analysis-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .skp-analytics {
+        padding: 10px;
+    }
+    
+    .skp-header h2 {
+        font-size: 2em;
+    }
+    
+    .opportunities-grid,
+    .gaps-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .opportunity-card,
+    .gap-card {
+        min-width: auto;
+    }
+}

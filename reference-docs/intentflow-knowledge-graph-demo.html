@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntentFlow Knowledge Graph - B2B SaaS Marketing</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .container {
+            display: flex;
+            height: calc(100vh - 140px);
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .legend {
+            margin-bottom: 30px;
+        }
+        
+        .legend h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.2em;
+            color: #fff;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .control-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        
+        .control-button:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+        
+        .graph-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .node {
+            cursor: pointer;
+            stroke: #fff;
+            stroke-width: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .node:hover {
+            stroke-width: 4px;
+            filter: brightness(1.3);
+        }
+        
+        .link {
+            stroke: rgba(255,255,255,0.6);
+            stroke-width: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .link.highlighted {
+            stroke: #ffd700;
+            stroke-width: 3px;
+        }
+        
+        .node-label {
+            font-size: 10px;
+            fill: white;
+            text-anchor: middle;
+            pointer-events: none;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            pointer-events: none;
+            font-size: 12px;
+            max-width: 200px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 250px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .info-panel.visible {
+            opacity: 1;
+        }
+        
+        .stats {
+            margin-top: 20px;
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>IntentFlow Knowledge Graph</h1>
+        <p>B2B SaaS Marketing Intent Mapping - Interactive Demo</p>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="legend">
+                <h3>Node Types</h3>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff6b6b;"></div>
+                    <span>Core Topics</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #4ecdc4;"></div>
+                    <span>Sub Topics</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #45b7d1;"></div>
+                    <span>User Questions</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f9ca24;"></div>
+                    <span>Tools & Platforms</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #6c5ce7;"></div>
+                    <span>Metrics & KPIs</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #a29bfe;"></div>
+                    <span>Content Types</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <h3>Explore</h3>
+                <button class="control-button" onclick="highlightPath('Content Marketing')">Content Marketing Path</button>
+                <button class="control-button" onclick="highlightPath('Lead Generation')">Lead Gen Journey</button>
+                <button class="control-button" onclick="highlightPath('Customer Success')">Customer Success Flow</button>
+                <button class="control-button" onclick="resetHighlights()">Reset View</button>
+            </div>
+            
+            <div class="stats">
+                <h3>Graph Statistics</h3>
+                <p><strong>42</strong> interconnected topics</p>
+                <p><strong>68</strong> relationship mappings</p>
+                <p><strong>23</strong> user intent questions</p>
+                <p><strong>15</strong> content opportunities identified</p>
+            </div>
+        </div>
+        
+        <div class="graph-container">
+            <svg id="knowledge-graph"></svg>
+            <div class="tooltip" id="tooltip"></div>
+            <div class="info-panel" id="info-panel">
+                <h4 id="panel-title"></h4>
+                <p id="panel-description"></p>
+                <div id="panel-connections"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Knowledge Graph Data for B2B SaaS Marketing
+        const graphData = {
+            nodes: [
+                // Core Topics (red)
+                { id: "B2B SaaS Marketing", group: "core", size: 25, description: "Central hub for all B2B SaaS marketing strategies and tactics" },
+                { id: "Content Marketing", group: "core", size: 20, description: "Content-driven marketing strategies for B2B SaaS companies" },
+                { id: "Lead Generation", group: "core", size: 20, description: "Systematic approach to generating qualified leads" },
+                { id: "Customer Success", group: "core", size: 18, description: "Ensuring customer satisfaction and reducing churn" },
+                
+                // Sub Topics (teal)
+                { id: "Account-Based Marketing", group: "subtopic", size: 15, description: "Targeted marketing approach for high-value accounts" },
+                { id: "Product-Led Growth", group: "subtopic", size: 15, description: "Growth strategy driven by product adoption" },
+                { id: "Sales Enablement", group: "subtopic", size: 14, description: "Equipping sales teams with resources and tools" },
+                { id: "Marketing Automation", group: "subtopic", size: 14, description: "Automated marketing workflows and campaigns" },
+                { id: "Demand Generation", group: "subtopic", size: 14, description: "Creating awareness and interest in your solution" },
+                { id: "Customer Onboarding", group: "subtopic", size: 13, description: "Process of getting new customers to value realization" },
+                { id: "Churn Reduction", group: "subtopic", size: 13, description: "Strategies to retain existing customers" },
+                { id: "Conversion Optimization", group: "subtopic", size: 12, description: "Improving conversion rates across the funnel" },
+                
+                // User Questions (blue)
+                { id: "What is B2B SaaS marketing?", group: "question", size: 10, description: "Fundamental question about B2B SaaS marketing definition" },
+                { id: "How to reduce CAC?", group: "question", size: 10, description: "Customer Acquisition Cost reduction strategies" },
+                { id: "Best SaaS marketing channels?", group: "question", size: 10, description: "Most effective marketing channels for SaaS" },
+                { id: "How to improve trial conversion?", group: "question", size: 10, description: "Converting free trials to paid customers" },
+                { id: "What is product-market fit?", group: "question", size: 10, description: "Understanding product-market fit indicators" },
+                { id: "How to calculate LTV?", group: "question", size: 9, description: "Customer Lifetime Value calculation methods" },
+                { id: "Best practices for freemium?", group: "question", size: 9, description: "Freemium model optimization strategies" },
+                { id: "How to scale content marketing?", group: "question", size: 9, description: "Scaling content marketing operations" },
+                
+                // Tools & Platforms (yellow)
+                { id: "HubSpot", group: "tool", size: 12, description: "Popular CRM and marketing automation platform" },
+                { id: "Salesforce", group: "tool", size: 12, description: "Enterprise CRM and sales platform" },
+                { id: "Intercom", group: "tool", size: 10, description: "Customer messaging and support platform" },
+                { id: "Mixpanel", group: "tool", size: 10, description: "Product analytics and user behavior tracking" },
+                { id: "Segment", group: "tool", size: 9, description: "Customer data platform for tracking and analytics" },
+                { id: "Pardot", group: "tool", size: 9, description: "B2B marketing automation by Salesforce" },
+                
+                // Metrics & KPIs (purple)
+                { id: "CAC", group: "metric", size: 11, description: "Customer Acquisition Cost - key SaaS metric" },
+                { id: "LTV", group: "metric", size: 11, description: "Customer Lifetime Value - revenue prediction metric" },
+                { id: "MRR", group: "metric", size: 11, description: "Monthly Recurring Revenue - SaaS growth indicator" },
+                { id: "Churn Rate", group: "metric", size: 10, description: "Rate at which customers cancel subscriptions" },
+                { id: "Trial-to-Paid Conversion", group: "metric", size: 10, description: "Percentage of trials that convert to paid" },
+                { id: "Product Qualified Leads", group: "metric", size: 9, description: "Leads qualified based on product usage" },
+                
+                // Content Types (light purple)
+                { id: "Case Studies", group: "content", size: 10, description: "Customer success stories and use cases" },
+                { id: "White Papers", group: "content", size: 10, description: "In-depth industry research and insights" },
+                { id: "Product Demos", group: "content", size: 10, description: "Interactive product demonstrations" },
+                { id: "Webinars", group: "content", size: 9, description: "Educational online presentations" },
+                { id: "ROI Calculators", group: "content", size: 9, description: "Interactive tools showing potential return" },
+                { id: "Comparison Guides", group: "content", size: 9, description: "Product comparison and evaluation content" },
+                
+                // Additional Strategic Nodes
+                { id: "Freemium Strategy", group: "subtopic", size: 12, description: "Free tier strategy for user acquisition" },
+                { id: "Enterprise Sales", group: "subtopic", size: 12, description: "B2B enterprise sales processes and strategies" },
+                { id: "User Experience", group: "subtopic", size: 11, description: "Product UX and its impact on conversion" },
+                { id: "Competitive Analysis", group: "subtopic", size: 10, description: "Market and competitor intelligence" },
+                { id: "Pricing Strategy", group: "subtopic", size: 11, description: "SaaS pricing models and optimization" }
+            ],
+            
+            links: [
+                // Core connections
+                { source: "B2B SaaS Marketing", target: "Content Marketing", strength: 0.9, type: "primary" },
+                { source: "B2B SaaS Marketing", target: "Lead Generation", strength: 0.9, type: "primary" },
+                { source: "B2B SaaS Marketing", target: "Customer Success", strength: 0.8, type: "primary" },
+                
+                // Content Marketing connections
+                { source: "Content Marketing", target: "Demand Generation", strength: 0.8, type: "strategic" },
+                { source: "Content Marketing", target: "Sales Enablement", strength: 0.7, type: "strategic" },
+                { source: "Content Marketing", target: "Case Studies", strength: 0.8, type: "tactical" },
+                { source: "Content Marketing", target: "White Papers", strength: 0.8, type: "tactical" },
+                { source: "Content Marketing", target: "Webinars", strength: 0.7, type: "tactical" },
+                { source: "Content Marketing", target: "How to scale content marketing?", strength: 0.9, type: "question" },
+                
+                // Lead Generation connections
+                { source: "Lead Generation", target: "Account-Based Marketing", strength: 0.8, type: "strategic" },
+                { source: "Lead Generation", target: "Marketing Automation", strength: 0.8, type: "strategic" },
+                { source: "Lead Generation", target: "Conversion Optimization", strength: 0.7, type: "strategic" },
+                { source: "Lead Generation", target: "CAC", strength: 0.9, type: "metric" },
+                { source: "Lead Generation", target: "Product Qualified Leads", strength: 0.8, type: "metric" },
+                { source: "Lead Generation", target: "How to reduce CAC?", strength: 0.9, type: "question" },
+                { source: "Lead Generation", target: "Best SaaS marketing channels?", strength: 0.8, type: "question" },
+                
+                // Customer Success connections
+                { source: "Customer Success", target: "Customer Onboarding", strength: 0.9, type: "strategic" },
+                { source: "Customer Success", target: "Churn Reduction", strength: 0.9, type: "strategic" },
+                { source: "Customer Success", target: "LTV", strength: 0.8, type: "metric" },
+                { source: "Customer Success", target: "Churn Rate", strength: 0.9, type: "metric" },
+                { source: "Customer Success", target: "MRR", strength: 0.7, type: "metric" },
+                
+                // Product-Led Growth connections
+                { source: "B2B SaaS Marketing", target: "Product-Led Growth", strength: 0.8, type: "primary" },
+                { source: "Product-Led Growth", target: "Freemium Strategy", strength: 0.9, type: "strategic" },
+                { source: "Product-Led Growth", target: "User Experience", strength: 0.8, type: "strategic" },
+                { source: "Product-Led Growth", target: "Trial-to-Paid Conversion", strength: 0.9, type: "metric" },
+                { source: "Product-Led Growth", target: "Product Demos", strength: 0.8, type: "tactical" },
+                { source: "Product-Led Growth", target: "How to improve trial conversion?", strength: 0.9, type: "question" },
+                { source: "Product-Led Growth", target: "What is product-market fit?", strength: 0.8, type: "question" },
+                { source: "Product-Led Growth", target: "Best practices for freemium?", strength: 0.8, type: "question" },
+                
+                // Tool connections
+                { source: "Marketing Automation", target: "HubSpot", strength: 0.8, type: "tool" },
+                { source: "Marketing Automation", target: "Pardot", strength: 0.7, type: "tool" },
+                { source: "Customer Success", target: "Intercom", strength: 0.7, type: "tool" },
+                { source: "Lead Generation", target: "Salesforce", strength: 0.7, type: "tool" },
+                { source: "Conversion Optimization", target: "Mixpanel", strength: 0.8, type: "tool" },
+                { source: "Marketing Automation", target: "Segment", strength: 0.6, type: "tool" },
+                
+                // Content connections
+                { source: "Sales Enablement", target: "Case Studies", strength: 0.8, type: "tactical" },
+                { source: "Sales Enablement", target: "ROI Calculators", strength: 0.7, type: "tactical" },
+                { source: "Demand Generation", target: "Comparison Guides", strength: 0.7, type: "tactical" },
+                { source: "Account-Based Marketing", target: "White Papers", strength: 0.7, type: "tactical" },
+                
+                // Additional strategic connections
+                { source: "Enterprise Sales", target: "Account-Based Marketing", strength: 0.8, type: "strategic" },
+                { source: "Enterprise Sales", target: "Sales Enablement", strength: 0.9, type: "strategic" },
+                { source: "Pricing Strategy", target: "Freemium Strategy", strength: 0.8, type: "strategic" },
+                { source: "Competitive Analysis", target: "Pricing Strategy", strength: 0.7, type: "strategic" },
+                { source: "Competitive Analysis", target: "Comparison Guides", strength: 0.8, type: "tactical" },
+                
+                // Metric relationships
+                { source: "CAC", target: "LTV", strength: 0.8, type: "metric" },
+                { source: "How to calculate LTV?", target: "LTV", strength: 0.9, type: "question" },
+                { source: "What is B2B SaaS marketing?", target: "B2B SaaS Marketing", strength: 0.9, type: "question" }
+            ]
+        };
+
+        // Color scheme for different node types
+        const colorScale = {
+            core: "#ff6b6b",
+            subtopic: "#4ecdc4", 
+            question: "#45b7d1",
+            tool: "#f9ca24",
+            metric: "#6c5ce7",
+            content: "#a29bfe"
+        };
+
+        // Set up the SVG
+        const width = window.innerWidth - 300;
+        const height = window.innerHeight - 140;
+        
+        const svg = d3.select("#knowledge-graph")
+            .attr("width", width)
+            .attr("height", height);
+            
+        const g = svg.append("g");
+        
+        // Add zoom behavior
+        const zoom = d3.zoom()
+            .scaleExtent([0.1, 3])
+            .on("zoom", (event) => {
+                g.attr("transform", event.transform);
+            });
+            
+        svg.call(zoom);
+
+        // Create force simulation
+        const simulation = d3.forceSimulation(graphData.nodes)
+            .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(d => 80 + (1 - d.strength) * 40))
+            .force("charge", d3.forceManyBody().strength(d => -300 - d.size * 5))
+            .force("center", d3.forceCenter(width / 2, height / 2))
+            .force("collision", d3.forceCollide().radius(d => d.size + 5));
+
+        // Create links
+        const link = g.append("g")
+            .selectAll("line")
+            .data(graphData.links)
+            .enter()
+            .append("line")
+            .attr("class", "link")
+            .style("stroke-width", d => Math.sqrt(d.strength * 3));
+
+        // Create nodes
+        const node = g.append("g")
+            .selectAll("circle")
+            .data(graphData.nodes)
+            .enter()
+            .append("circle")
+            .attr("class", "node")
+            .attr("r", d => d.size)
+            .style("fill", d => colorScale[d.group])
+            .call(d3.drag()
+                .on("start", dragstarted)
+                .on("drag", dragged)
+                .on("end", dragended));
+
+        // Create labels
+        const label = g.append("g")
+            .selectAll("text")
+            .data(graphData.nodes)
+            .enter()
+            .append("text")
+            .attr("class", "node-label")
+            .text(d => d.id.length > 20 ? d.id.substring(0, 18) + "..." : d.id)
+            .style("font-size", d => Math.max(8, d.size * 0.4) + "px");
+
+        // Tooltip
+        const tooltip = d3.select("#tooltip");
+        const infoPanel = d3.select("#info-panel");
+
+        // Add hover events
+        node.on("mouseover", function(event, d) {
+            tooltip.style("opacity", 1)
+                .html(`<strong>${d.id}</strong><br/>${d.description}`)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 10) + "px");
+        })
+        .on("mouseout", function() {
+            tooltip.style("opacity", 0);
+        })
+        .on("click", function(event, d) {
+            showNodeDetails(d);
+        });
+
+        // Update positions on tick
+        simulation.on("tick", () => {
+            link
+                .attr("x1", d => d.source.x)
+                .attr("y1", d => d.source.y)
+                .attr("x2", d => d.target.x)
+                .attr("y2", d => d.target.y);
+
+            node
+                .attr("cx", d => d.x)
+                .attr("cy", d => d.y);
+
+            label
+                .attr("x", d => d.x)
+                .attr("y", d => d.y + 4);
+        });
+
+        // Drag functions
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+
+        // Show node details in info panel
+        function showNodeDetails(nodeData) {
+            const connections = graphData.links.filter(l => 
+                l.source.id === nodeData.id || l.target.id === nodeData.id
+            );
+            
+            document.getElementById("panel-title").textContent = nodeData.id;
+            document.getElementById("panel-description").textContent = nodeData.description;
+            
+            const connectionsHtml = connections.map(conn => {
+                const otherNode = conn.source.id === nodeData.id ? conn.target : conn.source;
+                return `<div style="margin: 5px 0; padding: 5px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                    <strong>${otherNode.id}</strong><br/>
+                    <small>Strength: ${Math.round(conn.strength * 100)}%</small>
+                </div>`;
+            }).join("");
+            
+            document.getElementById("panel-connections").innerHTML = 
+                `<h5>Connected to:</h5>${connectionsHtml}`;
+            
+            infoPanel.classed("visible", true);
+        }
+
+        // Highlight path functions
+        function highlightPath(startNodeId) {
+            resetHighlights();
+            
+            const connectedLinks = graphData.links.filter(l => 
+                l.source.id === startNodeId || l.target.id === startNodeId
+            );
+            
+            link.classed("highlighted", d => 
+                d.source.id === startNodeId || d.target.id === startNodeId
+            );
+            
+            const connectedNodeIds = new Set();
+            connectedNodeIds.add(startNodeId);
+            connectedLinks.forEach(l => {
+                connectedNodeIds.add(l.source.id);
+                connectedNodeIds.add(l.target.id);
+            });
+            
+            node.style("opacity", d => connectedNodeIds.has(d.id) ? 1 : 0.3);
+            label.style("opacity", d => connectedNodeIds.has(d.id) ? 1 : 0.3);
+        }
+
+        function resetHighlights() {
+            link.classed("highlighted", false);
+            node.style("opacity", 1);
+            label.style("opacity", 1);
+            infoPanel.classed("visible", false);
+        }
+
+        // Make functions globally available
+        window.highlightPath = highlightPath;
+        window.resetHighlights = resetHighlights;
+
+        // Initial animation
+        setTimeout(() => {
+            svg.transition()
+                .duration(1500)
+                .call(zoom.transform, d3.zoomIdentity.translate(50, 50).scale(0.8));
+        }, 1000);
+    </script>
+</body>
+</html>
